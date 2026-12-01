@@ -42,7 +42,7 @@ variable "image_url" {
 
 # 4. Managed PostgreSQL database
 resource "render_postgres" "db" {
-  name          = "eventbooking-pgdb"
+  name          = "eventbooking-pgdb2"
   plan          = "free"
   version       = "18"
   region        = var.region
