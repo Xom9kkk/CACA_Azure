@@ -8,4 +8,12 @@ output.xml
 *.zip
 
 loginandpasswordAzure.txt
+
+# Terraform: secrets, state and downloaded providers
+terraform/.terraform/
+*.tfvars
+!*.tfvars.example
+*.tfstate
+*.tfstate.*
+crash.log
 Screenshots/

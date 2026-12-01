@@ -1,9 +1,13 @@
-name: Build and Push to ACR
+name: Build and Push to ACR and GHCR
 
 on:
   push:
     branches:
       - main
+
+permissions:
+  contents: read
+  packages: write
 
 jobs:
   build-and-push:
@@ -23,3 +27,25 @@ jobs:
         run: |
           docker build -t eventbookingacr89973.azurecr.io/eventbooking-app:${{ github.sha }} .
           docker push eventbookingacr89973.azurecr.io/eventbooking-app:${{ github.sha }}
+
+      # Lab 6: the same image goes to GitHub Container Registry for Render and Kubernetes
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push image to GHCR
+        run: |
+          IMAGE=ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          docker tag eventbookingacr89973.azurecr.io/eventbooking-app:${{ github.sha }} $IMAGE:${{ github.sha }}
+          docker tag eventbookingacr89973.azurecr.io/eventbooking-app:${{ github.sha }} $IMAGE:latest
+          docker push $IMAGE:${{ github.sha }}
+          docker push $IMAGE:latest
+
+      - name: Trigger Render deploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        if: env.RENDER_DEPLOY_HOOK_URL != ''
+        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
